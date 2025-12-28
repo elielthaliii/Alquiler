@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor de Video Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header y animación de entrada */
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+            position: relative;
+            animation: fadeInDown 1.2s ease-out;
+        }
+
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00dbde, #fc00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: #b0b0d0;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        /* Tarjeta principal */
+        .main-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeInUp 1.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00dbde, #fc00ff);
+        }
+
+        .video-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .section-title i {
+            color: #00dbde;
+        }
+
+        /* Reproductor de video */
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 500px;
+            display: block;
+            border: none;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .video-container:hover .video-overlay {
+            opacity: 1;
+        }
+
+        /* Botones */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            min-width: 220px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 100%;
+        }
+
+        .btn-play {
+            background: linear-gradient(90deg, #00dbde, #0093E9);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 219, 222, 0.4);
+        }
+
+        .btn-play:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 219, 222, 0.6);
+        }
+
+        .btn-download {
+            background: linear-gradient(90deg, #fc00ff, #9D50BB);
+            color: white;
+            box-shadow: 0 5px 15px rgba(252, 0, 255, 0.4);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(252, 0, 255, 0.6);
+        }
+
+        /* Información */
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .info-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #00dbde;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-text {
+            color: #b0b0d0;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            color: #fc00ff;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #8a8aa3;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+            animation: fadeIn 2.5s ease-out;
+        }
+
+        .creator {
+            color: #00dbde;
+            font-weight: 600;
+        }
+
+        .copyright {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Efectos de partículas */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        /* Animaciones */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px);
+            }
+            50% {
+                transform: translateY(-10px) translateX(20px);
+            }
+            75% {
+                transform: translateY(-30px) translateX(-10px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .video-container iframe {
+                height: 300px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .logo {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efecto de partículas -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1 class="logo">VIDEO PREMIUM</h1>
+            <p class="tagline">Reproducción y descarga de contenido exclusivo</p>
+        </header>
+        
+        <main>
+            <div class="main-card">
+                <div class="video-section">
+                    <h2 class="section-title"><i class="fas fa-play-circle"></i> Reproductor de Video</h2>
+                    <div class="video-container">
+                        <!-- Aquí se cargará el video desde el enlace -->
+                        <div id="video-placeholder">
+                            <div style="width:100%;height:500px;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;border-radius:15px;">
+                                <i class="fas fa-video" style="font-size:4rem;margin-bottom:20px;color:#00dbde;"></i>
+                                <h3>Video listo para reproducir</h3>
+                                <p>Haz clic en "Reproducir Video" para ver el contenido</p>
+                            </div>
+                        </div>
+                        <div class="video-overlay">
+                            <div class="btn btn-play">
+                                <i class="fas fa-play"></i> Reproducir
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <a id="play-btn" class="btn btn-play">
+                        <i class="fas fa-play"></i> Reproducir Video
+                    </a>
+                    <a id="download-btn" class="btn btn-download" href="https://minube.uh.cu/s/xafBNgdzdoS6Lqj" download>
+                        <i class="fas fa-download"></i> Descargar Video
+                    </a>
+                </div>
+                
+                <div class="info-section">
+                    <h3 class="info-title"><i class="fas fa-info-circle"></i> Información Importante</h3>
+                    <p class="info-text">Este es un servicio de alquiler de botas premium que ponemos a tu disposición de forma <span class="highlight">totalmente gratuita y sin consumo de datos</span>.</p>
+                    <p class="info-text">Puedes reproducir el video directamente en esta página o descargarlo para verlo offline cuando lo desees. El contenido es de alta calidad y está optimizado para una experiencia de visualización excepcional.</p>
+                    <p class="info-text">Para descargar, simplemente haz clic en el botón "Descargar Video" y el archivo se guardará en tu dispositivo.</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Creado con <i class="fas fa-heart" style="color:#fc00ff;"></i> por <span class="creator">Eliel</span></p>
+            <p class="copyright">Copyright &copy; 2025 - Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        // Crear partículas animadas
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Tamaño aleatorio
+                const size = Math.random() * 10 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posición aleatoria
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Retraso de animación aleatorio
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+                
+                // Opacidad aleatoria
+                particle.style.opacity = Math.random() * 0.3 + 0.1;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Cargar el video cuando se haga clic en reproducir
+        document.getElementById('play-btn').addEventListener('click', function() {
+            const videoUrl = "https://minube.uh.cu/s/xafBNgdzdoS6Lqj";
+            const videoPlaceholder = document.getElementById('video-placeholder');
+            
+            // Reemplazar el placeholder con el iframe del video
+            videoPlaceholder.innerHTML = `<iframe src="${videoUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+            
+            // Cambiar el texto del botón
+            this.innerHTML = '<i class="fas fa-check"></i> Video Cargado';
+            this.style.background = 'linear-gradient(90deg, #4CAF50, #2E7D32)';
+            
+            // Deshabilitar el botón temporalmente
+            this.disabled = true;
+            this.style.pointerEvents = 'none';
+            
+            // Mostrar mensaje de éxito
+            showNotification('Video cargado correctamente. ¡Disfruta del contenido!', 'success');
+        });
+        
+        // Confirmación de descarga
+        document.getElementById('download-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            const downloadUrl = this.getAttribute('href');
+            
+            // Mostrar confirmación
+            if(confirm('¿Estás seguro de que quieres descargar el video?\n\nEl archivo se descargará a tu dispositivo.')) {
+                // Crear un enlace temporal para la descarga
+                const tempLink = document.createElement('a');
+                tempLink.href = downloadUrl;
+                tempLink.setAttribute('download', 'servicio-alquiler-botas-premium.mp4');
+                tempLink.setAttribute('target', '_blank');
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                document.body.removeChild(tempLink);
+                
+                // Mostrar notificación
+                showNotification('Descarga iniciada. El archivo se guardará en tu dispositivo.', 'info');
+            }
+        });
+        
+        // Función para mostrar notificaciones
+        function showNotification(message, type) {
+            // Crear elemento de notificación
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 10px;
+                color: white;
+                font-weight: 600;
+                z-index: 1000;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                animation: fadeInRight 0.5s ease-out;
+                max-width: 350px;
+            `;
+            
+            // Estilo según el tipo
+            if (type === 'success') {
+                notification.style.background = 'linear-gradient(90deg, #4CAF50, #2E7D32)';
+            } else if (type === 'info') {
+                notification.style.background = 'linear-gradient(90deg, #2196F3, #0D47A1)';
+            } else {
+                notification.style.background = 'linear-gradient(90deg, #FF9800, #EF6C00)';
+            }
+            
+            notification.textContent = message;
+            
+            // Agregar al documento
+            document.body.appendChild(notification);
+            
+            // Remover después de 4 segundos
+            setTimeout(() => {
+                notification.style.animation = 'fadeOutRight 0.5s ease-out forwards';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 4000);
+        }
+        
+        // Inicializar partículas cuando se cargue la página
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // Agregar estilos CSS para la animación de notificaciones
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeInRight {
+                    from { opacity: 0; transform: translateX(30px); }
+                    to { opacity: 1; transform: translateX(0); }
+                }
+                @keyframes fadeOutRight {
+                    from { opacity: 1; transform: translateX(0); }
+                    to { opacity: 0; transform: translateX(30px); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
